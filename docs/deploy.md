@@ -5,7 +5,7 @@ Depois destes passos, todo merge na `main` publica sozinho: o CI testa, o deploy
 ## 1. Banco no Neon
 
 1. Entre em [neon.com](https://neon.com) com a conta do GitHub e crie o projeto `remigio-eventos`, região **AWS São Paulo (sa-east-1)**.
-2. Em **Connect**, copie a connection string **direta** (sem `-pooler` no host), com `sslmode=require`. Ela é o `DATABASE_URL` dos passos 3 e 5.
+2. Em **Connect**, desligue **Connection pooling** e copie a connection string **direta** (sem `-pooler` no host). Apague do fim o trecho `&channel_binding=require` e mantenha `?sslmode=require`. Ela é o `DATABASE_URL` dos passos 2 e 5.
 
 ## 2. Hyperdrive na Cloudflare
 
@@ -15,7 +15,7 @@ Depois destes passos, todo merge na `main` publica sozinho: o CI testa, o deploy
 
 ## 3. Token da Cloudflare para o deploy
 
-Em **My Profile > API Tokens > Create Token**, use o modelo **Edit Cloudflare Workers** e acrescente **Zone > DNS > Edit** para a zona `pedroremigio.com.br` (o domínio próprio cria o registro DNS sozinho). Anote também o **Account ID** (aparece na página inicial da conta).
+Em **My Profile > API Tokens > Create Token**, use o modelo **Edit Cloudflare Workers** e acrescente **Zone > DNS > Edit** e **Zone > Zone > Read** para a zona `pedroremigio.com.br` (o domínio próprio cria o registro DNS sozinho). Anote também o **Account ID** (aparece na página inicial da conta).
 
 ## 4. DNS
 
@@ -34,7 +34,7 @@ Em **Settings > Environments**, crie o ambiente `producao` e cadastre:
 | Variable | `CLOUDFLARE_ACCOUNT_ID` | Account ID |
 | Variable | `HYPERDRIVE_ID` | ID do passo 2 |
 
-Em **Settings > Branches**, proteja a `main` exigindo o CI verde antes do merge.
+Em **Settings > Advanced Security**, ligue o **Dependency graph** (o passo de revisão de dependências do CI precisa dele). Em **Settings > Branches**, proteja a `main` exigindo o CI verde antes do merge.
 
 ## 6. Segredos do Worker (Mercado Pago e e-mail)
 
