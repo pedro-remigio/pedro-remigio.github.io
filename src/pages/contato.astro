@@ -1,0 +1,30 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base titulo="Contato" descricao="Fale com a Remigio Eventos: dúvidas sobre inscrições, reembolsos, parcerias e patrocínio." atual="contato">
+  <section class="container folha" aria-labelledby="titulo">
+    <h1 id="titulo">Fale com a gente</h1>
+    <p>Respondemos de segunda a sexta, das 8h às 18h, pelo e-mail ou WhatsApp que você informar.</p>
+    <form class="formulario" data-api="/api/contato" data-mensagem="Mensagem recebida. Respondemos em até um dia útil.">
+      <div class="campo"><label for="nome">Nome</label><input id="nome" name="nome" autocomplete="name" required maxlength="120" /></div>
+      <div class="duas-colunas">
+        <div class="campo"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" required /></div>
+        <div class="campo"><label for="telefone">WhatsApp, com DDD</label><input id="telefone" name="telefone" type="tel" autocomplete="tel" required /></div>
+      </div>
+      <div class="campo">
+        <label for="assunto">Assunto</label>
+        <select id="assunto" name="assunto">
+          <option>Dúvida sobre inscrição</option>
+          <option>Reembolso</option>
+          <option>Parceria ou patrocínio</option>
+          <option>Quero organizar um evento</option>
+          <option>Outro assunto</option>
+        </select>
+      </div>
+      <div class="campo"><label for="mensagem">Mensagem</label><textarea id="mensagem" name="mensagem" required maxlength="5000"></textarea></div>
+      <p class="aviso" role="status"></p>
+      <div class="acoes"><button class="botao botao--principal" type="submit">Enviar mensagem</button></div>
+    </form>
+  </section>
+</Base>

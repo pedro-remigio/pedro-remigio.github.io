@@ -1,0 +1,24 @@
+---
+import Base from "../../../../layouts/Base.astro";
+import FormularioDeEvento from "../../../../components/FormularioDeEvento.astro";
+
+export const prerender = false;
+
+const conta = await Astro.locals.conta();
+if (conta?.papel !== "admin") return Astro.redirect("/admin/entrar");
+const evento = await Astro.locals.casos().administracao.buscarEvento({ conta, eventoId: Number(Astro.params.id) }).catch(() => null);
+if (!evento) return Astro.rewrite("/404");
+---
+
+<Base titulo={`Editar ${evento.titulo}`} descricao="Edição de evento." semIndice>
+  <section class="container folha" aria-labelledby="titulo">
+    <h1 id="titulo">Editar evento</h1>
+    <FormularioDeEvento evento={evento} />
+    <h2>Remover evento</h2>
+    <p>Eventos com inscrições pagas não podem ser removidos: mude o status para cancelado.</p>
+    <form data-api={`/api/admin/eventos/${evento.id}`} data-metodo="DELETE" data-sucesso="/admin" data-confirmar={`Remover ${evento.titulo} e todas as inscrições dele?`}>
+      <p class="aviso" role="alert"></p>
+      <div class="acoes"><button class="botao botao--perigo" type="submit">Remover evento</button></div>
+    </form>
+  </section>
+</Base>

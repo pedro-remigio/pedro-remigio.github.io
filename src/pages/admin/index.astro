@@ -1,0 +1,70 @@
+---
+import Base from "../../layouts/Base.astro";
+import { mascararDocumento } from "../../core/dominio/documento.ts";
+import { dataCurta, preco } from "../../lib/formato.ts";
+
+export const prerender = false;
+
+const conta = await Astro.locals.conta();
+if (conta?.papel !== "admin") return Astro.redirect("/admin/entrar");
+const { eventos, participantes, mensagens } = await Astro.locals.casos().administracao.painel({ conta });
+const STATUS = { ativo: "Ativo", encerrado: "Encerrado", cancelado: "Cancelado" } as const;
+---
+
+<Base titulo="Painel" descricao="Painel da organização." semIndice>
+  <div class="container painel">
+    <section aria-labelledby="titulo">
+      <div class="cabeca-de-secao">
+        <h1 id="titulo">Eventos</h1>
+        <div class="acoes">
+          <a class="botao botao--principal" href="/admin/eventos/novo">Novo evento</a>
+          <form data-api="/api/sessao" data-metodo="DELETE" data-sucesso="/admin/entrar"><button class="botao botao--secundario" type="submit">Sair</button></form>
+        </div>
+      </div>
+      <div class="tabela-rolavel">
+        <table>
+          <caption class="visually-hidden">Eventos cadastrados</caption>
+          <thead><tr><th scope="col">Evento</th><th scope="col">Data</th><th scope="col">Status</th><th scope="col" class="num">Vagas ocupadas</th><th scope="col" class="num">Preço</th><th scope="col"><span class="visually-hidden">Ações</span></th></tr></thead>
+          <tbody>
+            {eventos.map((evento) => (
+              <tr>
+                <td><a href={`/eventos/${evento.slug}`}>{evento.titulo}</a></td>
+                <td>{dataCurta(evento.inicio)}</td>
+                <td>{STATUS[evento.status]}</td>
+                <td class="num">{evento.vagasOcupadas} de {evento.capacidade}</td>
+                <td class="num">{preco(evento.precoCentavos)}</td>
+                <td><div class="acoes"><a class="botao botao--secundario" href={`/admin/eventos/${evento.id}/relatorio`}>Relatório</a><a class="botao botao--secundario" href={`/admin/eventos/${evento.id}`}>Editar</a></div></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="titulo-mensagens">
+      <h2 id="titulo-mensagens">Mensagens de contato</h2>
+      {mensagens.length === 0 ? <p class="vazio">Nenhuma mensagem ainda.</p> : (
+        <ul class="mensagens">
+          {mensagens.map((mensagem) => (
+            <li>
+              <span class="meta">{dataCurta(mensagem.criadaEm)}, {mensagem.assunto}</span>
+              <strong>{mensagem.nome}</strong>, <a href={`mailto:${mensagem.email}`}>{mensagem.email}</a>, <a href={`https://wa.me/55${mensagem.telefone.replace(/^55/, "")}`} rel="noopener">{mensagem.telefone}</a>
+              <p>{mensagem.mensagem}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+
+    <section aria-labelledby="titulo-participantes">
+      <h2 id="titulo-participantes">Participantes</h2>
+      <div class="tabela-rolavel">
+        <table>
+          <caption class="visually-hidden">Participantes cadastrados, documento mascarado</caption>
+          <thead><tr><th scope="col">Nome</th><th scope="col">E-mail</th><th scope="col">Documento</th><th scope="col">Desde</th></tr></thead>
+          <tbody>{participantes.map((participante) => <tr><td>{participante.nome}</td><td>{participante.email}</td><td>{mascararDocumento(participante.documento)}</td><td>{dataCurta(participante.criadoEm)}</td></tr>)}</tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</Base>

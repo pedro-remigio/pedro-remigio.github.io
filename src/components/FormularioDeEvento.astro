@@ -1,0 +1,40 @@
+---
+import type { Evento } from "../core/dominio/evento.ts";
+import { FUSO_DO_FORMULARIO, valorDeCampoDeData } from "../lib/formato.ts";
+
+interface Props { evento?: Evento }
+const { evento } = Astro.props;
+const precoEmReais = evento?.precoCentavos != null ? (evento.precoCentavos / 100).toFixed(2).replace(".", ",") : "";
+---
+
+<form class="formulario" data-api={evento ? `/api/admin/eventos/${evento.id}` : "/api/admin/eventos"} data-metodo={evento ? "PUT" : "POST"} data-sucesso="/admin">
+  <div class="campo"><label for="titulo-do-evento">Título</label><input id="titulo-do-evento" name="titulo" value={evento?.titulo} required maxlength="120" /></div>
+  <div class="campo"><label for="descricao">Descrição</label><textarea id="descricao" name="descricao" required maxlength="5000">{evento?.descricao}</textarea></div>
+  <div class="duas-colunas">
+    <div class="campo"><label for="inicio">Início (horário de Maceió)</label><input id="inicio" name="inicio" type="datetime-local" value={evento && valorDeCampoDeData(evento.inicio)} required data-fuso={FUSO_DO_FORMULARIO} /></div>
+    <div class="campo"><label for="capacidade">Capacidade</label><input id="capacidade" name="capacidade" type="number" min="1" value={evento?.capacidade ?? 100} required data-numero /></div>
+  </div>
+  <div class="campo"><label for="local">Local</label><input id="local" name="local" value={evento?.local} required maxlength="200" /></div>
+  <div class="campo">
+    <label for="imagemUrl">Foto (endereço https)</label>
+    <input id="imagemUrl" name="imagemUrl" type="url" value={evento?.imagemUrl ?? ""} placeholder="https://" aria-describedby="ajuda-imagem" />
+    <span class="ajuda" id="ajuda-imagem">Use uma foto sua ou com licença de uso.</span>
+  </div>
+  <div class="duas-colunas">
+    <div class="campo">
+      <label for="preco">Preço em reais</label>
+      <input id="preco" name="preco" inputmode="decimal" value={precoEmReais} placeholder="35,00" aria-describedby="ajuda-preco" />
+      <span class="ajuda" id="ajuda-preco">Vazio para evento gratuito.</span>
+    </div>
+    <div class="campo">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="ativo" selected={!evento || evento.status === "ativo"}>Ativo, aceita inscrições</option>
+        <option value="encerrado" selected={evento?.status === "encerrado"}>Encerrado, libera certificados</option>
+        <option value="cancelado" selected={evento?.status === "cancelado"}>Cancelado</option>
+      </select>
+    </div>
+  </div>
+  <p class="aviso" role="alert"></p>
+  <div class="acoes"><button class="botao botao--principal" type="submit">{evento ? "Salvar alterações" : "Criar evento"}</button><a class="botao botao--secundario" href="/admin">Voltar</a></div>
+</form>

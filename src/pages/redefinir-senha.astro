@@ -1,0 +1,16 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base titulo="Nova senha" descricao="Crie uma nova senha para sua conta." atual="conta">
+  <section class="container folha" aria-labelledby="titulo">
+    <h1 id="titulo">Nova senha</h1>
+    <p>Depois de salvar, as sessões abertas em outros aparelhos são encerradas.</p>
+    <form class="formulario" data-api="/api/senha" data-sucesso="/entrar">
+      <input type="hidden" name="token" data-da-url />
+      <div class="campo"><label for="novaSenha">Nova senha</label><input id="novaSenha" name="novaSenha" type="password" autocomplete="new-password" required minlength="8" /></div>
+      <p class="aviso" role="alert"></p>
+      <div class="acoes"><button class="botao botao--principal" type="submit">Salvar senha</button></div>
+    </form>
+  </section>
+</Base>

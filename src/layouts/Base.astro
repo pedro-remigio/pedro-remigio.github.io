@@ -1,0 +1,73 @@
+---
+import "../estilos/site.css";
+
+interface Props {
+  titulo: string;
+  descricao: string;
+  /** Páginas de conta e admin não entram no Google. */
+  semIndice?: boolean;
+  atual?: "eventos" | "sobre" | "contato" | "conta";
+  imagem?: string | null;
+}
+
+const { titulo, descricao, semIndice = false, atual, imagem } = Astro.props;
+const canonica = new URL(Astro.url.pathname, Astro.site);
+const tituloCompleto = titulo === "Remigio Eventos" ? titulo : `${titulo} | Remigio Eventos`;
+const marcar = (pagina: Props["atual"]) => (atual === pagina ? "page" : undefined);
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{tituloCompleto}</title>
+    <meta name="description" content={descricao} />
+    <link rel="canonical" href={canonica} />
+    {semIndice && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fontes/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Remigio Eventos" />
+    <meta property="og:title" content={tituloCompleto} />
+    <meta property="og:description" content={descricao} />
+    {imagem && <meta property="og:image" content={imagem} />}
+    <slot name="cabeca" />
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <header class="topo">
+      <div class="container">
+        <a class="marca" href="/">Remigio Eventos</a>
+        <nav class="navegacao" aria-label="Principal">
+          <a href="/eventos" aria-current={marcar("eventos")}>Eventos</a>
+          <a href="/sobre" aria-current={marcar("sobre")}>Sobre</a>
+          <a href="/contato" aria-current={marcar("contato")}>Contato</a>
+          <a class="botao botao--secundario" href="/minha-conta" aria-current={marcar("conta")}>Minha conta</a>
+        </nav>
+      </div>
+    </header>
+    <main id="conteudo">
+      <slot />
+    </main>
+    <footer class="rodape">
+      <div class="container">
+        <div class="carta">
+          <p>Obrigado por passar por aqui. Nos vemos no próximo evento.</p>
+          <p class="assinatura">Remigio Eventos e Serviços</p>
+        </div>
+        <dl>
+          <div><dt>Endereço</dt><dd>Rua Paulo Lobo Assumpção, 153, Serraria, Maceió/AL, CEP 57043-803</dd></div>
+          <div><dt>Atendimento</dt><dd>Segunda a sexta, das 8h às 18h</dd></div>
+          <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/pedroremigio1/" rel="noopener">@pedroremigio1</a></dd></div>
+          <div><dt>CNPJ</dt><dd>48.374.563/0001-76</dd></div>
+        </dl>
+        <p class="legal">
+          <a href="/privacidade">Privacidade (LGPD)</a> e <a href="/termos">termos de uso</a>. Site por <a href="https://pedroremigio.com.br" rel="noopener">Pedro Remigio</a>.
+        </p>
+      </div>
+    </footer>
+    <script src="../scripts/formularios.ts"></script>
+  </body>
+</html>

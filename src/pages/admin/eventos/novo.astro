@@ -1,0 +1,16 @@
+---
+import Base from "../../../layouts/Base.astro";
+import FormularioDeEvento from "../../../components/FormularioDeEvento.astro";
+
+export const prerender = false;
+
+const conta = await Astro.locals.conta();
+if (conta?.papel !== "admin") return Astro.redirect("/admin/entrar");
+---
+
+<Base titulo="Novo evento" descricao="Cadastro de evento." semIndice>
+  <section class="container folha" aria-labelledby="titulo">
+    <h1 id="titulo">Novo evento</h1>
+    <FormularioDeEvento />
+  </section>
+</Base>

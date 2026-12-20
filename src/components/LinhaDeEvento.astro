@@ -1,0 +1,17 @@
+---
+import type { Evento } from "../core/dominio/evento.ts";
+import { anoDe, dataDoCartaz, horario, preco } from "../lib/formato.ts";
+
+interface Props { evento: Evento; mostrarAno?: boolean; nivel?: 2 | 3 }
+const { evento, mostrarAno = false, nivel = 3 } = Astro.props;
+const Titulo = nivel === 2 ? "h2" : "h3";
+---
+
+<li class="linha">
+  <time class="linha__data" datetime={evento.inicio.toISOString()}>{dataDoCartaz(evento.inicio)}{mostrarAno && ` ${anoDe(evento.inicio)}`}</time>
+  <Titulo class="linha__titulo"><a href={`/eventos/${evento.slug}`}>{evento.titulo}</a></Titulo>
+  <p class="linha__detalhe">
+    {evento.local}
+    <span class="meta">{horario(evento.inicio)}, {evento.precoCentavos === null ? "gratuito" : preco(evento.precoCentavos)}</span>
+  </p>
+</li>

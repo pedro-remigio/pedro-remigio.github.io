@@ -1,0 +1,80 @@
+---
+import Base from "../layouts/Base.astro";
+import LinhaDeEvento from "../components/LinhaDeEvento.astro";
+import Perguntas from "../components/Perguntas.astro";
+import { dataDoCartaz, dataPorExtenso, horario, imagemResponsiva, preco } from "../lib/formato.ts";
+
+export const prerender = false;
+
+const casos = Astro.locals.casos();
+const [proximos, anteriores] = await Promise.all([casos.eventos.listar("proximos"), casos.eventos.listar("anteriores")]);
+const [proximo, ...seguintes] = proximos;
+const ultimo = anteriores[0];
+const capa = proximo ?? ultimo;
+const foto = capa?.imagemUrl ? imagemResponsiva(capa.imagemUrl) : null;
+---
+
+<Base titulo="Remigio Eventos" descricao="Eventos de games, tecnologia e cultura pop em Maceió. Veja a agenda, inscreva-se e pague com Pix ou cartão." imagem={capa?.imagemUrl}>
+  <section class="cartaz" aria-labelledby="titulo-cartaz">
+    <div class="container">
+      <div>
+        {proximo ? (
+          <>
+            <time class="cartaz__data" datetime={proximo.inicio.toISOString()}>{dataDoCartaz(proximo.inicio)}</time>
+            <h1 id="titulo-cartaz">{proximo.titulo}</h1>
+            <p class="lead">{proximo.local}, {dataPorExtenso(proximo.inicio)}, às {horario(proximo.inicio)}. {proximo.precoCentavos === null ? "Entrada gratuita." : `Inscrição ${preco(proximo.precoCentavos)}.`}</p>
+            <div class="acoes">
+              <a class="botao botao--principal" href={`/eventos/${proximo.slug}`}>Garantir minha vaga</a>
+              <a class="botao botao--secundario" href="/eventos">Ver a agenda</a>
+            </div>
+          </>
+        ) : (
+          <>
+            <h1 id="titulo-cartaz">Games, tecnologia e cultura pop em Maceió</h1>
+            <p class="lead">Nenhuma inscrição aberta agora. A próxima data aparece aqui primeiro.</p>
+            <div class="acoes">
+              <a class="botao botao--principal" href="/eventos?filtro=anteriores">Ver edições anteriores</a>
+              <a class="botao botao--secundario" href="/contato">Falar com a gente</a>
+            </div>
+          </>
+        )}
+      </div>
+      {capa && foto && (
+        <figure class="foto">
+          <img src={foto.src} srcset={foto.srcset} sizes="(max-width: 60rem) 100vw, 40vw" width="960" height="1200" alt={`Foto de ${capa.titulo}`} fetchpriority="high" decoding="async" />
+        </figure>
+      )}
+    </div>
+  </section>
+
+  {seguintes.length > 0 && (
+    <section class="secao container" aria-labelledby="titulo-agenda">
+      <div class="abre">
+        <h2 id="titulo-agenda">Também na agenda</h2>
+        <p>Inscrições abertas, em ordem de data.</p>
+      </div>
+      <ul class="linhas">{seguintes.slice(0, 3).map((evento) => <LinhaDeEvento evento={evento} />)}</ul>
+      {seguintes.length > 3 && <p class="mais"><a href="/eventos">Agenda completa</a></p>}
+    </section>
+  )}
+
+  <section class="secao container" aria-labelledby="titulo-perguntas">
+    <div class="abre">
+      <h2 id="titulo-perguntas">Antes de se inscrever</h2>
+      <p>Tudo o que acontece entre a inscrição e o certificado.</p>
+    </div>
+    <Perguntas />
+  </section>
+
+  {anteriores.length > 0 && (
+    <section class="secao container" aria-labelledby="titulo-anteriores">
+      <div class="abre">
+        <h2 id="titulo-anteriores">Edições anteriores</h2>
+        <p>O que já passou por aqui.</p>
+      </div>
+      <ul class="linhas">{anteriores.slice(0, 3).map((evento) => <LinhaDeEvento evento={evento} mostrarAno />)}</ul>
+      {anteriores.length > 3 && <p class="mais"><a href="/eventos?filtro=anteriores">Todas as edições anteriores</a></p>}
+    </section>
+  )}
+
+</Base>
