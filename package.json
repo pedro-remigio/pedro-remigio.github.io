@@ -39,7 +39,7 @@
     "@astrojs/check": "^0.9.12",
     "@lhci/cli": "^0.18.0",
     "@playwright/test": "^1.66.1",
-    "@types/node": "^22.20.8",
+    "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "cf": "^1.2.0",
     "eslint": "^10.17.0",
