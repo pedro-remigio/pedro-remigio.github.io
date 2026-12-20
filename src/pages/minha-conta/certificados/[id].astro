@@ -1,0 +1,34 @@
+---
+import Base from "../../../layouts/Base.astro";
+import { ErroDeDominio } from "../../../core/compartilhado/erros.ts";
+import { dataPorExtenso } from "../../../lib/formato.ts";
+
+export const prerender = false;
+
+const conta = await Astro.locals.conta();
+if (!conta) return Astro.redirect(`/entrar?volta=${encodeURIComponent(Astro.url.pathname)}`);
+const certificado = await Astro.locals.casos().eventos.emitirCertificado({ conta, inscricaoId: Number(Astro.params.id) }).catch((erro: unknown) => {
+  if (erro instanceof ErroDeDominio) return erro;
+  throw erro;
+});
+---
+
+<Base titulo="Certificado" descricao="Certificado de participação." atual="conta" semIndice>
+  <div class="container">
+    {certificado instanceof ErroDeDominio ? (
+      <section class="folha"><h1>Certificado indisponível</h1><p>{certificado.message}</p><p><a href="/minha-conta">Voltar para Minha conta</a></p></section>
+    ) : (
+      <>
+        <section class="certificado" aria-labelledby="titulo">
+          <p class="rotulo">Remigio Eventos e Serviços</p>
+          <h1 id="titulo">Certificado de participação</h1>
+          <p>Certificamos que</p>
+          <p class="certificado__nome">{certificado.participante}</p>
+          <p>participou de <strong>{certificado.evento}</strong>, em {dataPorExtenso(certificado.realizadoEm)}, no local {certificado.local}.</p>
+          <p class="rotulo">Emitido em {dataPorExtenso(certificado.emitidoEm)}. Código de verificação {certificado.codigo}.</p>
+        </section>
+        <p class="nao-imprimir">Para salvar em PDF, use Imprimir no seu navegador e escolha Salvar como PDF.</p>
+      </>
+    )}
+  </div>
+</Base>

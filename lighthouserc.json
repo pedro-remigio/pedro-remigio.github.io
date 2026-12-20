@@ -1,0 +1,26 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "npx astro preview --port 4321 --ignore-lock",
+      "startServerReadyPattern": "localhost:4321",
+      "url": [
+        "http://localhost:4321/",
+        "http://localhost:4321/eventos",
+        "http://localhost:4321/eventos/demo-torneio-de-smash",
+        "http://localhost:4321/cadastro",
+        "http://localhost:4321/contato"
+      ],
+      "numberOfRuns": 3,
+      "settings": { "onlyCategories": ["performance", "accessibility", "best-practices", "seo"], "chromeFlags": "--no-sandbox" }
+    },
+    "assert": {
+      "assertions": {
+        "categories:performance": ["error", { "minScore": 0.95 }],
+        "categories:accessibility": ["error", { "minScore": 1 }],
+        "categories:best-practices": ["error", { "minScore": 1 }],
+        "categories:seo": ["error", { "minScore": 1 }]
+      }
+    },
+    "upload": { "target": "filesystem", "outputDir": ".lighthouseci" }
+  }
+}

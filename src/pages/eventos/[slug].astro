@@ -1,0 +1,70 @@
+---
+import Base from "../../layouts/Base.astro";
+import { ErroDeDominio } from "../../core/compartilhado/erros.ts";
+import { STATUS_DA_INSCRICAO, dataPorExtenso, horario, imagemResponsiva, preco } from "../../lib/formato.ts";
+
+export const prerender = false;
+
+const casos = Astro.locals.casos();
+const detalhe = await casos.eventos.detalhar({ slug: Astro.params.slug ?? "", conta: await Astro.locals.conta() }).catch((erro: unknown) => {
+  if (erro instanceof ErroDeDominio && erro.tipo === "nao_encontrado") return null;
+  throw erro;
+});
+if (!detalhe) return Astro.rewrite("/404");
+
+const { evento, vagasRestantes, aceitaInscricoes, minhaInscricao } = detalhe;
+const foto = evento.imagemUrl ? imagemResponsiva(evento.imagemUrl) : null;
+const jaInscrito = minhaInscricao && minhaInscricao.status === "confirmada";
+const aguardandoPagamento = minhaInscricao?.status === "pendente";
+const dadosEstruturados = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Event",
+  name: evento.titulo,
+  description: evento.descricao,
+  startDate: evento.inicio.toISOString(),
+  eventStatus: evento.status === "cancelado" ? "https://schema.org/EventCancelled" : "https://schema.org/EventScheduled",
+  location: { "@type": "Place", name: evento.local, address: evento.local },
+  image: evento.imagemUrl ?? undefined,
+  organizer: { "@type": "Organization", name: "Remigio Eventos e Serviços", url: "https://eventos.pedroremigio.com.br" },
+  offers: { "@type": "Offer", price: (evento.precoCentavos ?? 0) / 100, priceCurrency: "BRL", availability: vagasRestantes > 0 ? "https://schema.org/InStock" : "https://schema.org/SoldOut" },
+}).replace(/</g, "\\u003c"); // um "</script>" na descrição não pode fechar o bloco JSON-LD
+---
+
+<Base titulo={evento.titulo} descricao={evento.descricao.slice(0, 155)} atual="eventos" imagem={evento.imagemUrl}>
+  <script type="application/ld+json" slot="cabeca" set:html={dadosEstruturados} />
+  <article class="container evento com-bilhete">
+    <div class="evento__corpo">
+      <h1>{evento.titulo}</h1>
+      <dl class="fatos">
+        <div><dt>Quando</dt><dd><time datetime={evento.inicio.toISOString()}>{dataPorExtenso(evento.inicio)}, {horario(evento.inicio)}</time></dd></div>
+        <div><dt>Onde</dt><dd>{evento.local}</dd></div>
+      </dl>
+      {foto && (
+        <figure class="foto foto--paisagem">
+          <img src={foto.src} srcset={foto.srcset} sizes="(max-width: 60rem) 100vw, 55vw" width="1280" height="853" alt={`Foto de ${evento.titulo}`} fetchpriority="high" decoding="async" />
+        </figure>
+      )}
+      <p class="evento__descricao">{evento.descricao}</p>
+    </div>
+
+    <aside class="bilhete" aria-label="Inscrição">
+      <p class="bilhete__preco">{preco(evento.precoCentavos)}</p>
+      {jaInscrito ? (
+        <>
+          <p>Você está inscrito. <span class="bilhete__extra">Os detalhes ficam em <a href="/minha-conta">Minha conta</a>.</span></p>
+          <a class="botao botao--secundario" href="/minha-conta">Minha conta</a>
+        </>
+      ) : aceitaInscricoes && vagasRestantes > 0 ? (
+        <form data-api="/api/inscricoes" data-sucesso="/minha-conta" data-exige-sessao>
+          <input type="hidden" name="eventoId" value={evento.id} data-numero />
+          <p class="bilhete__extra">{vagasRestantes} {vagasRestantes === 1 ? "vaga restante" : "vagas restantes"}{evento.precoCentavos !== null && ". Pagamento por Pix ou cartão no Mercado Pago"}.</p>
+          {aguardandoPagamento && <p class="bilhete__extra">{STATUS_DA_INSCRICAO.pendente}: continue de onde parou.</p>}
+          <button class="botao botao--principal" type="submit">{aguardandoPagamento ? "Pagar agora" : evento.precoCentavos === null ? "Inscrever-se" : "Inscrever-se e pagar"}</button>
+          <p class="aviso" role="alert"></p>
+        </form>
+      ) : (
+        <p>{evento.status === "encerrado" || !aceitaInscricoes ? "As inscrições para este evento estão encerradas." : "As vagas esgotaram."}</p>
+      )}
+    </aside>
+  </article>
+</Base>

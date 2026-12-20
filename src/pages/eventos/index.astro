@@ -1,0 +1,27 @@
+---
+import Base from "../../layouts/Base.astro";
+import LinhaDeEvento from "../../components/LinhaDeEvento.astro";
+
+export const prerender = false;
+
+const filtro = Astro.url.searchParams.get("filtro") === "anteriores" ? "anteriores" : "proximos";
+const eventos = await Astro.locals.casos().eventos.listar(filtro);
+const titulo = filtro === "proximos" ? "Agenda" : "Edições anteriores";
+---
+
+<Base titulo={titulo} descricao="Agenda de eventos de games, tecnologia e cultura pop em Maceió, com inscrições abertas e edições anteriores." atual="eventos">
+  <section class="secao--perto container" aria-labelledby="titulo">
+    <div class="abre">
+      <h1 id="titulo">{titulo}</h1>
+      <nav class="acoes" aria-label="Filtro de eventos">
+        <a class={`botao ${filtro === "proximos" ? "botao--principal" : "botao--secundario"}`} href="/eventos" aria-current={filtro === "proximos" ? "page" : undefined}>Próximos</a>
+        <a class={`botao ${filtro === "anteriores" ? "botao--principal" : "botao--secundario"}`} href="/eventos?filtro=anteriores" aria-current={filtro === "anteriores" ? "page" : undefined}>Anteriores</a>
+      </nav>
+    </div>
+    {eventos.length > 0 ? (
+      <ul class="linhas">{eventos.map((evento) => <LinhaDeEvento evento={evento} mostrarAno={filtro === "anteriores"} nivel={2} />)}</ul>
+    ) : (
+      <p class="vazio">{filtro === "proximos" ? "Nenhuma inscrição aberta agora. Enquanto isso, veja as edições anteriores." : "Ainda não há edições anteriores."}</p>
+    )}
+  </section>
+</Base>

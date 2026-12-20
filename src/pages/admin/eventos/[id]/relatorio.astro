@@ -1,0 +1,50 @@
+---
+import Base from "../../../../layouts/Base.astro";
+import { STATUS_DA_INSCRICAO, dataCurta, dataPorExtenso, preco } from "../../../../lib/formato.ts";
+
+export const prerender = false;
+
+const conta = await Astro.locals.conta();
+if (conta?.papel !== "admin") return Astro.redirect("/admin/entrar");
+const relatorio = await Astro.locals.casos().administracao.relatorioDoEvento({ conta, eventoId: Number(Astro.params.id) }).catch(() => null);
+if (!relatorio) return Astro.rewrite("/404");
+const { evento, inscricoes, totais } = relatorio;
+---
+
+<Base titulo={`Relatório de ${evento.titulo}`} descricao="Relatório do evento." semIndice>
+  <div class="container painel">
+    <section aria-labelledby="titulo">
+      <div class="cabeca-de-secao">
+        <h1 id="titulo">{evento.titulo}</h1>
+        <a class="botao botao--secundario nao-imprimir" href="/admin">Voltar ao painel</a>
+      </div>
+      <p>{dataPorExtenso(evento.inicio)}, {evento.local}. Capacidade {evento.capacidade}.</p>
+      <dl class="totais">
+        <div><dt>Confirmadas</dt><dd>{totais.confirmadas}</dd></div>
+        <div><dt>Aguardando pagamento</dt><dd>{totais.pendentes}</dd></div>
+        <div><dt>Canceladas</dt><dd>{totais.canceladas}</dd></div>
+        <div><dt>Arrecadado</dt><dd>{preco(totais.arrecadadoCentavos || null).replace("Gratuito", "R$ 0,00")}</dd></div>
+      </dl>
+    </section>
+    <section aria-labelledby="titulo-lista">
+      <h2 id="titulo-lista">Lista para o credenciamento</h2>
+      <div class="tabela-rolavel">
+        <table>
+          <caption class="visually-hidden">Inscrições com documento completo</caption>
+          <thead><tr><th scope="col">Participante</th><th scope="col">Documento</th><th scope="col">Telefone</th><th scope="col">Situação</th><th scope="col">Inscrito em</th></tr></thead>
+          <tbody>
+            {inscricoes.map((inscricao) => (
+              <tr>
+                <td>{inscricao.participante.nome}<br /><small>{inscricao.participante.email}</small></td>
+                <td>{inscricao.participante.documento.tipo === "cpf" ? "CPF" : "Passaporte"} {inscricao.participante.documento.numero}</td>
+                <td>{inscricao.participante.telefone}</td>
+                <td>{STATUS_DA_INSCRICAO[inscricao.status]}</td>
+                <td>{dataCurta(inscricao.criadaEm)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</Base>

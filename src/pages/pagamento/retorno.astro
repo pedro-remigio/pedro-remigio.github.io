@@ -1,0 +1,35 @@
+---
+import Base from "../../layouts/Base.astro";
+import { ErroDeDominio } from "../../core/compartilhado/erros.ts";
+
+export const prerender = false;
+
+// O Mercado Pago volta para cá com external_reference = id da inscrição. A situação exibida vem do nosso banco, nunca da URL.
+const conta = await Astro.locals.conta();
+if (!conta) return Astro.redirect(`/entrar?volta=${encodeURIComponent(Astro.url.pathname + Astro.url.search)}`);
+const inscricaoId = Number(Astro.url.searchParams.get("external_reference"));
+const inscricao = Number.isInteger(inscricaoId) && inscricaoId > 0
+  ? await Astro.locals.casos().eventos.consultarInscricao({ conta, inscricaoId }).catch((erro: unknown) => {
+      if (erro instanceof ErroDeDominio) return null;
+      throw erro;
+    })
+  : null;
+const mensagens = {
+  confirmada: { titulo: "Inscrição confirmada", texto: "Pagamento aprovado. Sua vaga está garantida." },
+  pendente: { titulo: "Pagamento em análise", texto: "Assim que o Mercado Pago aprovar, a inscrição é confirmada. Isso costuma levar poucos minutos." },
+  cancelada: { titulo: "Pagamento não aprovado", texto: "Nada foi cobrado. Você pode tentar de novo pela página do evento enquanto houver vagas." },
+};
+const mensagem = inscricao ? mensagens[inscricao.status] : { titulo: "Não encontramos esse pagamento", texto: "Confira suas inscrições em Minha conta." };
+---
+
+<Base titulo={mensagem.titulo} descricao="Situação do seu pagamento." atual="conta" semIndice>
+  <section class="container folha" aria-labelledby="titulo">
+    <h1 id="titulo">{mensagem.titulo}</h1>
+    {inscricao && <p class="lead">{inscricao.evento.titulo}</p>}
+    <p>{mensagem.texto}</p>
+    <div class="acoes">
+      <a class="botao botao--principal" href="/minha-conta">Minha conta</a>
+      {inscricao && <a class="botao botao--secundario" href={`/eventos/${inscricao.evento.slug}`}>Voltar ao evento</a>}
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,30 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base titulo="Criar conta" descricao="Crie sua conta na Remigio Eventos para se inscrever em eventos e receber certificados." atual="conta">
+  <section class="container folha" aria-labelledby="titulo">
+    <h1 id="titulo">Criar conta</h1>
+    <p>Já tem conta? <a href="/entrar">Entre aqui</a>.</p>
+    <form class="formulario" data-api="/api/participantes" data-sucesso="/minha-conta">
+      <div class="campo"><label for="nome">Nome completo</label><input id="nome" name="nome" autocomplete="name" required maxlength="120" /></div>
+      <div class="campo"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" required /></div>
+      <div class="campo"><label for="telefone">Telefone ou WhatsApp, com DDD</label><input id="telefone" name="telefone" type="tel" autocomplete="tel" required /></div>
+      <div class="duas-colunas">
+        <div class="campo">
+          <label for="tipoDocumento">Documento</label>
+          <select id="tipoDocumento" name="tipoDocumento"><option value="cpf">CPF</option><option value="passaporte">Passaporte (estrangeiros)</option></select>
+        </div>
+        <div class="campo"><label for="documento">Número</label><input id="documento" name="documento" required inputmode="text" autocomplete="off" /></div>
+      </div>
+      <div class="campo">
+        <label for="senha">Senha</label>
+        <input id="senha" name="senha" type="password" autocomplete="new-password" required minlength="8" aria-describedby="ajuda-senha" />
+        <span class="ajuda" id="ajuda-senha">Pelo menos 8 caracteres.</span>
+      </div>
+      <p class="ajuda">Ao criar a conta você concorda com os <a href="/termos">termos de uso</a> e a <a href="/privacidade">política de privacidade</a>.</p>
+      <p class="aviso" role="alert"></p>
+      <div class="acoes"><button class="botao botao--principal" type="submit">Criar conta</button></div>
+    </form>
+  </section>
+</Base>

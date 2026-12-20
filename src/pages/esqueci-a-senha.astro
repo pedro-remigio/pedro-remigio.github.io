@@ -1,0 +1,15 @@
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base titulo="Recuperar senha" descricao="Receba por e-mail um link para criar uma nova senha." atual="conta">
+  <section class="container folha" aria-labelledby="titulo">
+    <h1 id="titulo">Recuperar senha</h1>
+    <p>Informe o e-mail da conta. Se ele estiver cadastrado, você recebe um link válido por 1 hora.</p>
+    <form class="formulario" data-api="/api/senha/redefinicao" data-mensagem="Se esse e-mail estiver cadastrado, o link chega em instantes. Confira também o spam.">
+      <div class="campo"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" required /></div>
+      <p class="aviso" role="status"></p>
+      <div class="acoes"><button class="botao botao--principal" type="submit">Enviar link</button></div>
+    </form>
+  </section>
+</Base>
