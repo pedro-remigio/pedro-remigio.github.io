@@ -4,7 +4,7 @@ Plataforma de eventos de games, tecnologia e cultura pop em Maceió: agenda, ins
 
 **No ar:** https://eventos.pedroremigio.com.br · **API:** [`/api/openapi.json`](https://eventos.pedroremigio.com.br/api/openapi.json)
 
-A versão 1 foi o projeto final da Oxetech Academy (Express, Prisma e AWS EC2) e continua na tag [`v1-oxetech`](../../tree/v1-oxetech). Esta versão 2 foi reescrita do zero.
+A versão 1 foi o projeto final da Oxetech Academy (Express, Prisma e AWS EC2) e continua na branch [`v1-oxetech`](../../tree/v1-oxetech). Esta versão 2 foi reescrita do zero.
 
 ## Stack
 
