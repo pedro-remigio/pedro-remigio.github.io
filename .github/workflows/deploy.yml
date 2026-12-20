@@ -1,0 +1,53 @@
+# Entrega contínua: cada merge na main que passou no CI vai para produção.
+# Ordem: migrações no Neon (só adicionam), depois o Worker; se a migração falhar, nada sobe.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-producao
+  cancel-in-progress: false
+
+jobs:
+  producao:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: producao
+      url: https://eventos.pedroremigio.com.br
+    steps:
+      - uses: actions/checkout@v5
+        with: { ref: "${{ github.event.workflow_run.head_sha || github.sha }}" }
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Migrações no Neon
+        run: npm run db:migrate
+        env: { DATABASE_URL: "${{ secrets.DATABASE_URL }}" }
+      - name: Administrador e edições reais (idempotente)
+        run: npm run db:seed
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+          ADMIN_SENHA: ${{ secrets.ADMIN_SENHA }}
+      - name: Deploy do Worker na Cloudflare
+        run: npx cf deploy --mode production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          HYPERDRIVE_ID: ${{ vars.HYPERDRIVE_ID }}
+      - name: Verificação depois do deploy
+        run: |
+          for tentativa in 1 2 3 4 5; do
+            curl -fsS https://eventos.pedroremigio.com.br/api/saude && exit 0
+            sleep 10
+          done
+          exit 1

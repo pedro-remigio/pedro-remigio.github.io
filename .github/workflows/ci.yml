@@ -1,0 +1,100 @@
+# Integração contínua: roda em todo pull request e em todo push na main.
+# A pirâmide de testes sobe do mais barato para o mais caro; segurança roda junto, desde o primeiro commit (shift-left).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22
+
+jobs:
+  qualidade:
+    name: Lint, tipos e testes rápidos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  integracao:
+    name: Integração com Postgres
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: remigio_eventos_teste }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL_TESTE: postgres://postgres:postgres@localhost:5432/remigio_eventos_teste
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - run: npm ci
+      - run: npm run test:integration
+
+  e2e:
+    name: E2E e Lighthouse
+    runs-on: ubuntu-latest
+    needs: [qualidade]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: remigio_eventos }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/remigio_eventos
+      ADMIN_EMAIL: admin@remigioeventos.com
+      ADMIN_SENHA: senha-de-ci-somente-teste
+      MP_ACCESS_TOKEN: token-de-teste
+      MP_WEBHOOK_SECRET: segredo-de-teste
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - run: npm ci
+      - run: npm run db:migrate
+      - run: npm run db:seed -- --demo
+      - run: npm run build:e2e
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Lighthouse (meta 100 nas quatro categorias)
+        run: npm run lighthouse
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: relatorios-e2e, path: "playwright-report/\n.lighthouseci/", retention-days: 7 }
+
+  seguranca:
+    name: Segurança (segredos e dependências)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - name: Segredos no histórico (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: actions/setup-node@v5
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - run: npm ci
+      - name: Vulnerabilidades em dependências de produção
+        run: npm audit --omit=dev --audit-level=high
+      - name: Revisão das dependências novas do PR
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@v4
+        with: { fail-on-severity: high }

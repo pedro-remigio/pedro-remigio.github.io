@@ -1,0 +1,1693 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Remigio Eventos API",
+    "version": "2.0.0",
+    "description": "Eventos, inscrições e pagamentos. Erros seguem RFC 9457 (Problem Details)."
+  },
+  "servers": [
+    {
+      "url": "https://eventos.pedroremigio.com.br"
+    }
+  ],
+  "components": {
+    "schemas": {
+      "Evento": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "slug": {
+            "type": "string",
+            "example": "campeonato-de-lol-maceio"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "descricao": {
+            "type": "string"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-04-01T19:00:00.000Z"
+          },
+          "local": {
+            "type": "string"
+          },
+          "capacidade": {
+            "type": "integer"
+          },
+          "imagemUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "precoCentavos": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "null = gratuito",
+            "example": 3500
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ativo",
+              "encerrado",
+              "cancelado"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "titulo",
+          "descricao",
+          "inicio",
+          "local",
+          "capacidade",
+          "imagemUrl",
+          "precoCentavos",
+          "status"
+        ]
+      },
+      "Inscricao": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "eventoId": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmada",
+              "pendente",
+              "cancelada"
+            ]
+          },
+          "reservadaAte": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "example": "2027-04-01T19:00:00.000Z"
+          },
+          "valorPagoCentavos": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "criadaEm": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2027-04-01T19:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "eventoId",
+          "status",
+          "reservadaAte",
+          "valorPagoCentavos",
+          "criadaEm"
+        ]
+      },
+      "Problema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "codigo": {
+            "type": "string",
+            "example": "regra_de_negocio"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
+          "codigo"
+        ]
+      },
+      "Conta": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "papel": {
+            "type": "string",
+            "enum": [
+              "participante",
+              "admin"
+            ]
+          },
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "papel",
+          "id"
+        ]
+      },
+      "Login": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254
+          },
+          "senha": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "email",
+          "senha"
+        ]
+      },
+      "Cadastro": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254
+          },
+          "tipoDocumento": {
+            "type": "string",
+            "enum": [
+              "cpf",
+              "passaporte"
+            ],
+            "default": "cpf"
+          },
+          "documento": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "telefone": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "senha": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "nome",
+          "email",
+          "documento",
+          "telefone",
+          "senha"
+        ]
+      },
+      "Participante": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "tipoDocumento": {
+            "type": "string",
+            "enum": [
+              "cpf",
+              "passaporte"
+            ]
+          },
+          "documento": {
+            "type": "string",
+            "description": "Mascarado fora do relatório do evento",
+            "example": "***.982.247-**"
+          },
+          "telefone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "email",
+          "tipoDocumento",
+          "documento",
+          "telefone"
+        ]
+      },
+      "InscricaoComEvento": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Inscricao"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "evento": {
+                "$ref": "#/components/schemas/Evento"
+              }
+            },
+            "required": [
+              "evento"
+            ]
+          }
+        ]
+      },
+      "MensagemDeContato": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254
+          },
+          "telefone": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "assunto": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "mensagem": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "nome",
+          "email",
+          "telefone",
+          "assunto",
+          "mensagem"
+        ]
+      },
+      "EntradaDeEvento": {
+        "type": "object",
+        "properties": {
+          "titulo": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "descricao": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "inicio": {
+            "type": "string",
+            "example": "2027-05-10T09:00:00-03:00"
+          },
+          "local": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "capacidade": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "imagemUrl": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          },
+          "preco": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 12,
+            "description": "Em reais (\"35,00\"). Vazio = gratuito."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ativo",
+              "encerrado",
+              "cancelado"
+            ]
+          }
+        },
+        "required": [
+          "titulo",
+          "descricao",
+          "inicio",
+          "local",
+          "capacidade",
+          "status"
+        ]
+      }
+    },
+    "parameters": {}
+  },
+  "paths": {
+    "/api/saude": {
+      "get": {
+        "tags": [
+          "Sistema"
+        ],
+        "responses": {
+          "200": {
+            "description": "No ar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/eventos": {
+      "get": {
+        "tags": [
+          "Eventos"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "proximos",
+                "anteriores"
+              ],
+              "default": "proximos"
+            },
+            "required": false,
+            "name": "filtro",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Eventos do filtro",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "eventos": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Evento"
+                      }
+                    }
+                  },
+                  "required": [
+                    "eventos"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/eventos/{slug}": {
+      "get": {
+        "tags": [
+          "Eventos"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "required": true,
+            "name": "slug",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Evento com vagas e, se houver sessão, a inscrição do participante",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "evento": {
+                      "$ref": "#/components/schemas/Evento"
+                    },
+                    "vagasRestantes": {
+                      "type": "integer"
+                    },
+                    "aceitaInscricoes": {
+                      "type": "boolean"
+                    },
+                    "minhaInscricao": {
+                      "$ref": "#/components/schemas/Inscricao"
+                    }
+                  },
+                  "required": [
+                    "evento",
+                    "vagasRestantes",
+                    "aceitaInscricoes",
+                    "minhaInscricao"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sessao": {
+      "get": {
+        "tags": [
+          "Sessão"
+        ],
+        "responses": {
+          "200": {
+            "description": "Sessão atual",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "conta": {
+                      "$ref": "#/components/schemas/Conta"
+                    }
+                  },
+                  "required": [
+                    "conta"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Sessão"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sessão aberta (cookie httpOnly)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "conta": {
+                      "$ref": "#/components/schemas/Conta"
+                    }
+                  },
+                  "required": [
+                    "conta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Sessão"
+        ],
+        "responses": {
+          "204": {
+            "description": "Feito"
+          }
+        }
+      }
+    },
+    "/api/participantes": {
+      "post": {
+        "tags": [
+          "Participantes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Cadastro"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Conta criada e sessão aberta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "conta": {
+                      "$ref": "#/components/schemas/Conta"
+                    }
+                  },
+                  "required": [
+                    "conta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/participantes/eu": {
+      "get": {
+        "tags": [
+          "Participantes"
+        ],
+        "responses": {
+          "200": {
+            "description": "Perfil",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Participante"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Participantes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nome": {
+                    "type": "string",
+                    "maxLength": 120
+                  },
+                  "telefone": {
+                    "type": "string",
+                    "maxLength": 20
+                  }
+                },
+                "required": [
+                  "nome",
+                  "telefone"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Perfil atualizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Participante"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/senha/redefinicao": {
+      "post": {
+        "tags": [
+          "Participantes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254
+                  }
+                },
+                "required": [
+                  "email"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Se o e-mail existir, o link foi enviado"
+          },
+          "429": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/senha": {
+      "post": {
+        "tags": [
+          "Participantes"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "novaSenha": {
+                    "type": "string",
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "token",
+                  "novaSenha"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Feito"
+          },
+          "400": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inscricoes": {
+      "post": {
+        "tags": [
+          "Inscrições"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "eventoId": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  }
+                },
+                "required": [
+                  "eventoId"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Inscrição aberta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "inscricao": {
+                      "$ref": "#/components/schemas/Inscricao"
+                    },
+                    "checkoutUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "uri",
+                      "description": "Presente em evento pago: redirecione o participante"
+                    }
+                  },
+                  "required": [
+                    "inscricao",
+                    "checkoutUrl"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Inscrições"
+        ],
+        "responses": {
+          "200": {
+            "description": "Minhas inscrições",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "inscricoes": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/InscricaoComEvento"
+                      }
+                    }
+                  },
+                  "required": [
+                    "inscricoes"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/inscricoes/{id}": {
+      "get": {
+        "tags": [
+          "Inscrições"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Inscrição",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InscricaoComEvento"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Inscrições"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Feito"
+          },
+          "401": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/pagamentos/notificacoes": {
+      "post": {
+        "tags": [
+          "Pagamentos"
+        ],
+        "description": "Webhook do Mercado Pago. Exige o cabeçalho x-signature; a situação do pagamento é sempre consultada na API do Mercado Pago.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "data.id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "required": false,
+            "name": "type",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recebida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "resultado": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "resultado"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/contato": {
+      "post": {
+        "tags": [
+          "Contato"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MensagemDeContato"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Mensagem registrada"
+          },
+          "400": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/sessao": {
+      "post": {
+        "tags": [
+          "Administração"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sessão de administrador aberta",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "conta": {
+                      "$ref": "#/components/schemas/Conta"
+                    }
+                  },
+                  "required": [
+                    "conta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/eventos": {
+      "post": {
+        "tags": [
+          "Administração"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaDeEvento"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Evento criado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evento"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/eventos/{id}": {
+      "put": {
+        "tags": [
+          "Administração"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EntradaDeEvento"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Evento atualizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Evento"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Administração"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Feito"
+          },
+          "401": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/eventos/{id}/relatorio": {
+      "get": {
+        "tags": [
+          "Administração"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Relatório do evento, com documento completo para o credenciamento",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "evento": {
+                      "$ref": "#/components/schemas/Evento"
+                    },
+                    "totais": {
+                      "type": "object",
+                      "properties": {
+                        "confirmadas": {
+                          "type": "integer"
+                        },
+                        "pendentes": {
+                          "type": "integer"
+                        },
+                        "canceladas": {
+                          "type": "integer"
+                        },
+                        "arrecadadoCentavos": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "confirmadas",
+                        "pendentes",
+                        "canceladas",
+                        "arrecadadoCentavos"
+                      ]
+                    },
+                    "inscricoes": {
+                      "type": "array",
+                      "items": {
+                        "allOf": [
+                          {
+                            "$ref": "#/components/schemas/Inscricao"
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "participante": {
+                                "$ref": "#/components/schemas/Participante"
+                              }
+                            },
+                            "required": [
+                              "participante"
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "evento",
+                    "totais",
+                    "inscricoes"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Problema (RFC 9457)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problema"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "webhooks": {}
+}
