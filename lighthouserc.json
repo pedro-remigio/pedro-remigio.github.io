@@ -10,7 +10,7 @@
         "http://localhost:4321/cadastro",
         "http://localhost:4321/contato"
       ],
-      "numberOfRuns": 1,
+      "numberOfRuns": 3,
       "settings": { "onlyCategories": ["performance", "accessibility", "best-practices", "seo"], "chromeFlags": "--no-sandbox" }
     },
     "assert": {
