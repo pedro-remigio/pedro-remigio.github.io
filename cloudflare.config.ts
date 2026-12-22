@@ -27,9 +27,12 @@ export default defineConfig((contexto) => {
         // Feature flags: troque para "desligado" no painel da Cloudflare para apagar a funcionalidade na hora.
         RECURSO_PAGAMENTOS: bindings.text("ligado"),
         RECURSO_EMAIL_DE_REDEFINICAO: bindings.text("ligado"),
-        // MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET e RESEND_API_KEY não são declarados aqui de propósito: declarados, o `cf deploy`
-        // recusa o primeiro deploy sem eles. São opcionais no código (sem eles, pagamento e e-mail ficam desligados) e,
-        // cadastrados no painel, o deploy os mantém (keepSecrets).
+        // Declarados só para o .dev.vars chegar ao Worker local e aos testes E2E. No deploy (SEGREDOS_NO_PAINEL=sim)
+        // ficam de fora: declarados, o `cf deploy` recusa o primeiro deploy sem eles. São opcionais no código (sem eles,
+        // pagamento e e-mail ficam desligados) e, cadastrados no painel, o deploy os mantém (keepSecrets).
+        ...(process.env.SEGREDOS_NO_PAINEL === "sim"
+          ? {}
+          : { MP_ACCESS_TOKEN: bindings.secret(), MP_WEBHOOK_SECRET: bindings.secret(), RESEND_API_KEY: bindings.secret() }),
       },
     },
   };

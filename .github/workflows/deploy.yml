@@ -44,6 +44,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           HYPERDRIVE_ID: ${{ vars.HYPERDRIVE_ID }}
+          SEGREDOS_NO_PAINEL: sim
       - name: Verificação depois do deploy
         run: |
           for tentativa in 1 2 3 4 5; do
