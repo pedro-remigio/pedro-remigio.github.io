@@ -24,7 +24,7 @@ jobs:
       name: producao
       url: https://eventos.pedroremigio.com.br
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with: { ref: "${{ github.event.workflow_run.head_sha || github.sha }}" }
       - uses: actions/setup-node@v5
         with: { node-version: 22, cache: npm }

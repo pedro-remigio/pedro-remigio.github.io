@@ -22,7 +22,7 @@ jobs:
     name: Lint, tipos e testes rápidos
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
       - run: npm ci
@@ -42,7 +42,7 @@ jobs:
     env:
       DATABASE_URL_TESTE: postgres://postgres:postgres@localhost:5432/remigio_eventos_teste
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
       - run: npm ci
@@ -65,7 +65,7 @@ jobs:
       MP_ACCESS_TOKEN: token-de-teste
       MP_WEBHOOK_SECRET: segredo-de-teste
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
       - run: npm ci
@@ -86,7 +86,7 @@ jobs:
     name: Segurança (segredos e dependências)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
       - name: Segredos no histórico (gitleaks)
         uses: gitleaks/gitleaks-action@v2
